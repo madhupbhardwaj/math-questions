@@ -525,6 +525,20 @@ html[data-theme="light"] .goo {
 .topic-card:hover .tc-arrow { transform: translateX(3px); }
 .topic-card.is-soon { opacity: 0.78; }
 .topic-card.is-soon .topic-icon { filter: grayscale(0.4); }
+.topic-card.is-soon { cursor: default; }
+.topic-card.is-soon:hover { transform: none; border-color: var(--border); box-shadow: var(--shadow-1); }
+.topic-card.is-soon:hover .topic-icon svg { transform: none; }
+
+/* Links to a topic that has no questions yet ("Coming soon") */
+a.is-soon-link { cursor: default; opacity: 0.55; pointer-events: none; }
+.soon-tag {
+  display: inline-block; margin-left: 6px; padding: 1px 6px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.5;
+  border: 1px solid var(--border); border-radius: var(--r-pill);
+  color: var(--text-faint); vertical-align: middle;
+}
+.empty-state.is-soon { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.empty-state.is-soon p { margin: 0; }
 .badge {
   font-size: 11px; font-weight: 600;
   padding: 3px 9px; border-radius: var(--r-pill);

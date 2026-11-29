@@ -895,7 +895,7 @@ function initTopicPage(topicKey) {
     });
 
     if (allQuestions.length === 0) {
-      main.innerHTML = '<div class="empty-state">No questions here yet — check back soon.</div>';
+      main.innerHTML = '<div class="empty-state is-soon"><span class="badge">Coming soon</span><p>Questions for this topic are on the way — check back soon.</p></div>';
       return;
     }
 
@@ -1095,6 +1095,64 @@ function initNotFoundPage() {
 }
 
 // ============================================================
+// "COMING SOON" TOPICS
+// A topic with no questions in the sheet is shown as "Coming soon" and every
+// link to it (menu, footer, topic pager, 404 chips) is made unclickable. As soon
+// as a question for it is added to the sheet, the links work again by themselves.
+// ============================================================
+let _emptyTopicKeys = new Set();
+
+function topicKeyFromHref(href) {
+  if (!href || href.startsWith('#')) return null;
+  try {
+    const m = new URL(href, location.href).pathname.match(/^\/([a-z-]+)\/(?:index\.html)?$/);
+    return m && Object.values(TOPICS).some(t => t.key === m[1]) ? m[1] : null;
+  } catch (e) { return null; }
+}
+
+function applyTopicAvailability(data) {
+  if (!data) return;
+  const counts = Object.values(TOPICS).map(t => [t.key, data[t.key] ? data[t.key].questions.length : 0]);
+  // Never disable everything because of an empty or broken download.
+  if (!counts.some(([, n]) => n > 0)) return;
+  _emptyTopicKeys = new Set(counts.filter(([, n]) => n === 0).map(([k]) => k));
+
+  document.querySelectorAll('a[href], a[data-soon-href]').forEach(a => {
+    const href = a.getAttribute('href') || a.dataset.soonHref;
+    const key = topicKeyFromHref(href);
+    if (!key) return;
+    const soon = _emptyTopicKeys.has(key);
+    if (soon && a.hasAttribute('href')) {
+      a.dataset.soonHref = href;
+      a.removeAttribute('href');
+      a.classList.add('is-soon-link');
+      a.setAttribute('aria-disabled', 'true');
+      a.title = 'Coming soon';
+      if (!a.querySelector('.soon-tag')) {
+        const tag = document.createElement('span');
+        tag.className = 'soon-tag';
+        tag.textContent = 'Soon';
+        (a.querySelector('.pager-name') || a).appendChild(tag);
+      }
+    } else if (!soon && a.dataset.soonHref) {
+      a.setAttribute('href', a.dataset.soonHref);
+      delete a.dataset.soonHref;
+      a.classList.remove('is-soon-link');
+      a.removeAttribute('aria-disabled');
+      a.removeAttribute('title');
+      a.querySelectorAll('.soon-tag').forEach(el => el.remove());
+    }
+  });
+}
+
+function initTopicAvailability() {
+  applyTopicAvailability(readCachedData());
+  // setTimeout: run after the page's own renders of the same data.
+  const later = data => setTimeout(() => applyTopicAvailability(data), 0);
+  waitForLibs(() => loadData(later).then(later).catch(() => {}));
+}
+
+// ============================================================
 // LANDING PAGE LOGIC
 // Call initLandingPage() from index.html's inline script.
 // ============================================================
@@ -1126,13 +1184,13 @@ function initLandingPage() {
         const qs = data[topic.key] ? data[topic.key].questions : [];
         const n = qs.length;
         if (!n) {
-          return `<a class="topic-card is-soon" href="${topic.key}/" style="--card-accent:${topic.accent}">
+          return `<div class="topic-card is-soon" aria-disabled="true" style="--card-accent:${topic.accent}">
             <div class="tc-head"><span class="topic-icon">${topic.icon}</span><span class="badge">Coming soon</span></div>
             <h3>${topic.label}</h3>
             <p class="tc-tag">${topic.tagline}</p>
             <div class="diffbar is-empty" aria-hidden="true"></div>
-            <div class="tc-foot"><span>Problems on the way</span><span class="tc-arrow" aria-hidden="true">→</span></div>
-          </a>`;
+            <div class="tc-foot"><span>Problems on the way</span></div>
+          </div>`;
         }
         const c = { easy: 0, medium: 0, hard: 0 };
         qs.forEach(q => { c[q.difficulty]++; });
@@ -1250,6 +1308,7 @@ const GOO_ALL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const GOO_ABOUT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>';
 
 function initTopicMenu() {
+  initTopicAvailability();
   const links = document.querySelector('.nav-links');
   const controls = document.querySelector('.nav-controls');
   const logo = document.querySelector('.logo');
@@ -1261,7 +1320,7 @@ function initTopicMenu() {
     const label = a.textContent.trim();
     const t = TOPICS[label];
     items.push({
-      label, href: a.getAttribute('href'),
+      label, href: a.getAttribute('href') || a.dataset.soonHref,
       icon: t ? t.icon : GOO_ABOUT_ICON,
       accent: t ? t.accent : 'var(--goo-fg-dim)',
       active: a.classList.contains('active'),
@@ -1540,6 +1599,7 @@ function initSpotlightSearch() {
 
   function topicResults(tokens) {
     return Object.values(TOPICS)
+      .filter(t => !_emptyTopicKeys.has(t.key))
       .filter(t => !tokens.length || tokens.every(tok => t.label.toLowerCase().includes(tok)))
       .map(t => ({ type: 't', topic: t }));
   }

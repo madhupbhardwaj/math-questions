@@ -25,3 +25,10 @@ The site reads the questions spreadsheet (tab "Form responses 1") directly:
   (or sharing is switched off), the site uses this one automatically, which Google refreshes about every 5 minutes.
 
 Both URLs are set at the top of `assets/app.js` (and the live one in each page's `<head>`).
+
+## Topics with no questions ("Coming soon")
+
+A topic with no questions in the sheet is automatically shown as **Coming soon**: its card on the
+home page and every link to it (Topics menu, footer, previous/next topic, search) are greyed out and
+can't be clicked. Add a question for that topic to the sheet and the links start working again on
+their own — nothing to change in the code.
