@@ -25,6 +25,7 @@
   --accent-calc: #6fdc8c;
   --accent-comb: #d68aff;
   --accent-alg: #ffcf5c;
+  --accent-cg: #ff7eb3;
 
   --diff-easy: #6fdc8c;
   --diff-medium: #ffc45c;
@@ -77,6 +78,7 @@ html[data-theme="light"] {
   --accent-calc: #1f8a45;
   --accent-comb: #9333d6;
   --accent-alg: #a86f00;
+  --accent-cg: #c4306c;
 
   --diff-easy: #16a34a;
   --diff-medium: #d97706;
@@ -101,6 +103,7 @@ body[data-accent="trig"] { --page-accent: var(--accent-trig); }
 body[data-accent="calc"] { --page-accent: var(--accent-calc); }
 body[data-accent="comb"] { --page-accent: var(--accent-comb); }
 body[data-accent="alg"]  { --page-accent: var(--accent-alg); }
+body[data-accent="cg"]   { --page-accent: var(--accent-cg); }
 
 /* ---------- Base ---------- */
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -483,7 +486,7 @@ html[data-theme="light"] .goo {
 .section-meta { font-family: var(--mono); font-size: 12px; color: var(--text-faint); }
 .home-topics { padding-bottom: 88px; }
 
-/* Topic cards: 3 + 2 centred, 5-up on wide screens, 2-up on phones */
+/* Topic cards: 3-up (home: 6 cards = 3 + 3), 5-up for a hub's sub-topics on wide screens, 2-up on phones */
 .topic-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 .topic-card {
   --card-accent: var(--accent-nt);
@@ -1074,8 +1077,8 @@ html.cursor-text .cursor-dot, html.cursor-text .cursor-ring { opacity: 0 !import
    RESPONSIVE
    ========================================================================== */
 @media (min-width: 1100px) {
-  .topic-card { flex-basis: calc((100% - 64px) / 5); }
-  .tc-tag { min-height: 4.35em; }
+  .sub-grid .topic-card { flex-basis: calc((100% - 64px) / 5); }
+  .sub-grid .tc-tag { min-height: 4.35em; }
 }
 
 @media (max-width: 1024px) {
@@ -1221,3 +1224,12 @@ html.theme-vt *:not(.liquid-toggle):not(.liquid-toggle *)::after { transition: n
 .nf-chip:hover { border-color: color-mix(in srgb, var(--card-accent) 55%, var(--border)); transform: translateY(-1px); }
 .nf-chip-ic { display: inline-flex; color: var(--card-accent); }
 .nf-chip-ic svg { width: 20px; height: 20px; }
+
+/* Group hub pages (e.g. Coordinate Geometry): sub-topic cards, then every question */
+.tc-subs {
+  display: inline-block; margin-left: 2px;
+  font-family: var(--mono); font-size: 11px; color: var(--card-accent);
+}
+.hub-section { margin-top: 28px; }
+.hub-section .section-head { margin-bottom: 14px; }
+.hub-section + .hub-section { margin-top: 40px; }

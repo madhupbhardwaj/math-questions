@@ -51,8 +51,113 @@ const TOPICS = {
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5v12.5M8.5 19.5h7M4.5 7.5h15"/><circle cx="12" cy="5.2" r="1.5" fill="currentColor" stroke="none"/><path d="M5.5 7.5 3 13.5M5.5 7.5 8 13.5M18.5 7.5 16 13.5M18.5 7.5 21 13.5" opacity="0.4" stroke-width="1.1"/><path d="M2.5 13.5h6a3 3 0 0 1-6 0ZM15.5 13.5h6a3 3 0 0 1-6 0Z" fill="currentColor" fill-opacity="0.2"/><rect x="4.25" y="10.9" width="2.5" height="2.5" rx="0.5" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12.1" r="1.3" fill="currentColor" stroke="none"/></svg>',
     accent: "var(--accent-alg)",
     accentBg: "rgba(255,209,102,0.1)"
+  },
+  // Coordinate Geometry: each sub-topic is its own "Topic" value in the sheet,
+  // and the site groups them under one Coordinate Geometry section.
+  "Straight Lines": {
+    key: "coordinate-geometry/straight-lines",
+    group: "coordinate-geometry",
+    label: "Straight Lines",
+    tagline: "Slopes, distances, angles and families of lines.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17M3.5 20.5V3.5" opacity="0.3" stroke-width="1.2"/><path d="M8 16.5h8V7.5Z" fill="currentColor" fill-opacity="0.18" stroke="none"/><path d="M8 16.5h8V7.5" stroke-width="1.2" opacity="0.6"/><path d="M4.4 20.55 20 3"/><circle cx="8" cy="16.5" r="1.55" fill="currentColor" stroke="none"/><circle cx="16" cy="7.5" r="1.55" fill="currentColor" stroke="none"/></svg>',
+    accent: "var(--accent-cg)",
+    accentBg: "rgba(255,126,179,0.1)"
+  },
+  "Circles": {
+    key: "coordinate-geometry/circles",
+    group: "coordinate-geometry",
+    label: "Circles",
+    tagline: "Equations, tangents, chords and families of circles.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h19M12 2.5v19" opacity="0.25" stroke-width="1.1"/><circle cx="12" cy="12" r="7.5" fill="currentColor" fill-opacity="0.16"/><path d="M12 12 17.3 6.7" stroke-width="1.3" opacity="0.75"/><circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none"/><circle cx="17.3" cy="6.7" r="1.6" fill="currentColor" stroke="none"/></svg>',
+    accent: "var(--accent-cg)",
+    accentBg: "rgba(255,126,179,0.1)"
+  },
+  "Parabola": {
+    key: "coordinate-geometry/parabola",
+    group: "coordinate-geometry",
+    label: "Parabola",
+    tagline: "Focus, directrix, tangents and normals.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5v17" stroke-dasharray="1.6 2.2" opacity="0.5" stroke-width="1.2"/><path d="M10 12h11" opacity="0.28" stroke-width="1.1"/><path d="M20.5 3.5Q-8 12 20.5 20.5Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M20.5 3.5Q-8 12 20.5 20.5"/><circle cx="10" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>',
+    accent: "var(--accent-cg)",
+    accentBg: "rgba(255,126,179,0.1)"
+  },
+  "Ellipse": {
+    key: "coordinate-geometry/ellipse",
+    group: "coordinate-geometry",
+    label: "Ellipse",
+    tagline: "Foci, eccentricity and the auxiliary circle.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.5" ry="6" fill="currentColor" fill-opacity="0.16"/><path d="M4.63 12 16.75 6.8 19.37 12" stroke-width="1.2" opacity="0.7"/><circle cx="4.63" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19.37" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="16.75" cy="6.8" r="1.6" fill="currentColor" stroke="none"/></svg>',
+    accent: "var(--accent-cg)",
+    accentBg: "rgba(255,126,179,0.1)"
+  },
+  "Hyperbola": {
+    key: "coordinate-geometry/hyperbola",
+    group: "coordinate-geometry",
+    label: "Hyperbola",
+    tagline: "Asymptotes, foci and rectangular hyperbolas.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.56 20.5 21.44M20.5 2.56 3.5 21.44" stroke-dasharray="1.4 2.1" opacity="0.45" stroke-width="1.1"/><path d="M20.9 3.5 L20.5 4 L20.1 4.5 L19.7 5 L19.4 5.5 L19 6 L18.7 6.5 L18.4 7 L18.1 7.5 L17.8 8 L17.5 8.5 L17.2 9 L17 9.5 L16.8 10 L16.7 10.5 L16.6 11 L16.5 11.5 L16.5 12 L16.5 12.5 L16.6 13 L16.7 13.5 L16.8 14 L17 14.5 L17.2 15 L17.5 15.5 L17.8 16 L18.1 16.5 L18.4 17 L18.7 17.5 L19 18 L19.4 18.5 L19.7 19 L20.1 19.5 L20.5 20 L20.9 20.5"/><path d="M3.1 3.5 L3.5 4 L3.9 4.5 L4.3 5 L4.6 5.5 L5 6 L5.3 6.5 L5.6 7 L5.9 7.5 L6.2 8 L6.5 8.5 L6.8 9 L7 9.5 L7.2 10 L7.3 10.5 L7.4 11 L7.5 11.5 L7.5 12 L7.5 12.5 L7.4 13 L7.3 13.5 L7.2 14 L7 14.5 L6.8 15 L6.5 15.5 L6.2 16 L5.9 16.5 L5.6 17 L5.3 17.5 L5 18 L4.6 18.5 L4.3 19 L3.9 19.5 L3.5 20 L3.1 20.5"/><circle cx="18.73" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="5.27" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
+    accent: "var(--accent-cg)",
+    accentBg: "rgba(255,126,179,0.1)"
   }
 };
+
+// Sections that group several topics (one card on the home page, a hub page
+// listing its sub-topics, and one page per sub-topic at /<group>/<sub-topic>/).
+const TOPIC_GROUPS = {
+  "coordinate-geometry": {
+    isGroup: true,
+    key: "coordinate-geometry",
+    label: "Coordinate Geometry",
+    tagline: "Lines, circles and conic sections.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17M3.5 20.5V3.5" opacity="0.35" stroke-width="1.2"/><path d="M15 20.5V9.5M3.5 9.5H15" stroke-dasharray="1.4 2.1" opacity="0.6" stroke-width="1.1"/><path d="M5.5 19C8 12.5 10.8 9.5 15 9.5c2.9 0 4.7 1.3 5.5 3"/><circle cx="15" cy="9.5" r="1.8" fill="currentColor" stroke="none"/></svg>',
+    accent: "var(--accent-cg)",
+    accentBg: "rgba(255,126,179,0.1)"
+  }
+};
+
+// Sub-topics of a group, in sheet order.
+function groupTopics(groupKey) {
+  return Object.values(TOPICS).filter(t => t.group === groupKey);
+}
+
+// What the home page, menu and pager list: plain topics, with each group
+// standing in for its sub-topics.
+function homeEntries() {
+  const out = [], seen = new Set();
+  Object.values(TOPICS).forEach(t => {
+    if (!t.group) out.push(t);
+    else if (!seen.has(t.group)) { seen.add(t.group); out.push(TOPIC_GROUPS[t.group]); }
+  });
+  return out;
+}
+
+// A topic or a group, by its key (= its path on the site).
+function findEntry(key) {
+  return TOPIC_GROUPS[key] || Object.values(TOPICS).find(t => t.key === key) || null;
+}
+
+// The topic keys whose questions an entry shows.
+function entryTopicKeys(entry) {
+  return entry.isGroup ? groupTopics(entry.key).map(t => t.key) : [entry.key];
+}
+
+// All questions shown by an entry, each tagged with its own topic key (_tk).
+function entryQuestions(entry, data) {
+  return entryTopicKeys(entry).flatMap(k => (data[k] ? data[k].questions : []).map(q => Object.assign({}, q, { _tk: k })));
+}
+
+// Topic for the sheet's "Topic" value. Exact names first; then a forgiving
+// match ("circle", "Coordinate Geometry - Parabolas", "straight line"…).
+function topicByName(raw) {
+  const name = String(raw || '').trim();
+  if (TOPICS[name]) return TOPICS[name];
+  const norm = s => s.toLowerCase().replace(/coordinate\s*geometry/g, ' ').replace(/[^a-z]+/g, ' ').trim()
+    .split(' ').map(w => (w.length > 3 ? w.replace(/s$/, '') : w)).join(' ');
+  const want = norm(name);
+  if (!want) return null;
+  return Object.values(TOPICS).find(t => norm(t.label) === want)
+    || (/^lines?$/.test(want) ? TOPICS["Straight Lines"] : null);
+}
 
 // ============================================================
 // DATA HELPERS
@@ -122,8 +227,7 @@ function buildDataFromRows(rows) {
   });
 
   rows.forEach(row => {
-    const topicName = (row["Topic"] || "").trim();
-    const topic = TOPICS[topicName];
+    const topic = topicByName(row["Topic"]);
     if (!topic || !row["Question"]) return;
 
     data[topic.key].questions.push({
@@ -874,15 +978,16 @@ function renderSkeleton(container, count) {
 // SINGLE-TOPIC PAGE LOGIC
 // Call initTopicPage("trigonometry") from that page's inline script.
 // ============================================================
+// Works for a single topic and for a group's hub page (all its sub-topics'
+// questions, plus a grid of sub-topic cards in #subtopicGrid).
 function initTopicPage(topicKey) {
   const main = document.getElementById('questionList') || document.getElementById('main');
-  const topicDef = Object.values(TOPICS).find(t => t.key === topicKey);
+  const topicDef = findEntry(topicKey);
   const headIcon = document.getElementById('topicHeadIcon');
   if (headIcon && topicDef) headIcon.innerHTML = topicDef.icon;
+  const subGrid = document.getElementById('subtopicGrid');
   renderPager();
   let allQuestions = [];
-  let accent = 'var(--accent-nt)';
-  let topicLabel = '';
   let currentFilter = 'all';
   let currentSearch = '';
 
@@ -914,9 +1019,10 @@ function initTopicPage(topicKey) {
 
     const list = document.createElement('div');
     list.className = 'question-list';
-    filtered.forEach((item, i) => list.appendChild(
-      renderQuestionItem(item, i, accent, topicLabel, topicKey, updateSolvedCount)
-    ));
+    filtered.forEach((item, i) => {
+      const t = findEntry(item._tk) || topicDef;
+      list.appendChild(renderQuestionItem(item, i, t.accent, t.label, item._tk, updateSolvedCount));
+    });
     main.appendChild(list);
     renderMath(main);
   }
@@ -925,8 +1031,7 @@ function initTopicPage(topicKey) {
   function updateSolvedCount() {
     const el = document.getElementById('stat-solved');
     if (!el) return;
-    const solved = getSolvedSet(topicKey);
-    el.textContent = allQuestions.filter(q => solved.has(q.id)).length;
+    el.textContent = allQuestions.filter(q => getSolvedSet(q._tk).has(q.id)).length;
   }
 
   // Slim stats row: question count, solved count, difficulty split.
@@ -947,10 +1052,14 @@ function initTopicPage(topicKey) {
   function renderPager() {
     const pager = document.getElementById('topicPager');
     if (!pager) return;
-    const list = Object.values(TOPICS);
+    // Sub-topics page through their group (starting and ending at its hub page);
+    // everything else pages through the home page's list.
+    const list = topicDef && topicDef.group
+      ? [TOPIC_GROUPS[topicDef.group], ...groupTopics(topicDef.group), TOPIC_GROUPS[topicDef.group]]
+      : homeEntries();
     const i = list.findIndex(t => t.key === topicKey);
     const prev = list[i - 1], next = list[i + 1];
-    const link = (t, dir) => t ? `<a class="pager-link pager-${dir}" href="../${t.key}/" style="--card-accent:${t.accent}">
+    const link = (t, dir) => t ? `<a class="pager-link pager-${dir}" href="/${t.key}/" style="--card-accent:${t.accent}">
         <span class="pager-dir">${dir === 'prev' ? '← Previous topic' : 'Next topic →'}</span>
         <span class="pager-name"><span class="pager-ic">${t.icon}</span>${t.label}</span></a>` : '<span></span>';
     pager.innerHTML = link(prev, 'prev') + link(next, 'next');
@@ -974,10 +1083,10 @@ function initTopicPage(topicKey) {
   renderSkeleton(main, 5);
 
   function applyData(data) {
-    const section = data[topicKey];
-    allQuestions = section ? section.questions : [];
-    accent = section ? section.accent : accent;
-    topicLabel = section ? section.label : '';
+    allQuestions = topicDef ? entryQuestions(topicDef, data) : [];
+    if (subGrid && topicDef && topicDef.isGroup) {
+      subGrid.innerHTML = groupTopics(topicDef.key).map(t => topicCardHTML(t, data, '/')).join('');
+    }
   }
 
   // The sheet changed since the saved copy: refresh in place, keeping open questions.
@@ -1058,7 +1167,7 @@ function initTopicPage(topicKey) {
 // ============================================================
 function initQuestionPage(qid, topicKey) {
   const main = document.getElementById('questionList');
-  const topic = Object.values(TOPICS).find(t => t.key === topicKey);
+  const topic = findEntry(topicKey);
   const headIcon = document.getElementById('topicHeadIcon');
   if (headIcon && topic) headIcon.innerHTML = topic.icon;
   if (!main || !topic) return;
@@ -1105,14 +1214,15 @@ let _emptyTopicKeys = new Set();
 function topicKeyFromHref(href) {
   if (!href || href.startsWith('#')) return null;
   try {
-    const m = new URL(href, location.href).pathname.match(/^\/([a-z-]+)\/(?:index\.html)?$/);
-    return m && Object.values(TOPICS).some(t => t.key === m[1]) ? m[1] : null;
+    const m = new URL(href, location.href).pathname.match(/^\/([a-z-]+(?:\/[a-z-]+)?)\/(?:index\.html)?$/);
+    return m && findEntry(m[1]) ? m[1] : null;
   } catch (e) { return null; }
 }
 
 function applyTopicAvailability(data) {
   if (!data) return;
-  const counts = Object.values(TOPICS).map(t => [t.key, data[t.key] ? data[t.key].questions.length : 0]);
+  const counts = [...Object.values(TOPICS), ...Object.values(TOPIC_GROUPS)]
+    .map(t => [t.key, entryQuestions(t, data).length]);
   // Never disable everything because of an empty or broken download.
   if (!counts.some(([, n]) => n > 0)) return;
   _emptyTopicKeys = new Set(counts.filter(([, n]) => n === 0).map(([k]) => k));
@@ -1177,37 +1287,40 @@ function initLandingPage() {
       const heroCount = document.getElementById('heroCount');
       if (heroCount) heroCount.textContent = total;
       const statLine = document.getElementById('statLine');
-      const live = Object.values(TOPICS).filter(t => (data[t.key] ? data[t.key].questions.length : 0) > 0).length;
+      const live = homeEntries().filter(e => entryQuestions(e, data).length > 0).length;
       if (statLine) statLine.textContent = `${total} questions · ${live} topics`;
-
-      grid.innerHTML = Object.values(TOPICS).map(topic => {
-        const qs = data[topic.key] ? data[topic.key].questions : [];
-        const n = qs.length;
-        if (!n) {
-          return `<div class="topic-card is-soon" aria-disabled="true" style="--card-accent:${topic.accent}">
-            <div class="tc-head"><span class="topic-icon">${topic.icon}</span><span class="badge">Coming soon</span></div>
-            <h3>${topic.label}</h3>
-            <p class="tc-tag">${topic.tagline}</p>
-            <div class="diffbar is-empty" aria-hidden="true"></div>
-            <div class="tc-foot"><span>Problems on the way</span></div>
-          </div>`;
-        }
-        const c = { easy: 0, medium: 0, hard: 0 };
-        qs.forEach(q => { c[q.difficulty]++; });
-        const solvedSet = getSolvedSet(topic.key);
-        const solved = qs.filter(q => solvedSet.has(q.id)).length;
-        return `<a class="topic-card" href="${topic.key}/" style="--card-accent:${topic.accent}">
-          <div class="tc-head"><span class="topic-icon">${topic.icon}</span><span class="tc-count">${n} question${n !== 1 ? 's' : ''}</span></div>
-          <h3>${topic.label}</h3>
-          <p class="tc-tag">${topic.tagline}</p>
-          ${diffBarHTML(c)}
-          <div class="tc-foot">
-            <span>${SHOW_PROGRESS ? `<b>${solved}</b> / ${n} solved` : ''}</span>
-            <span class="tc-arrow" aria-hidden="true">→</span>
-          </div>
-        </a>`;
-      }).join('');
+      grid.innerHTML = homeEntries().map(e => topicCardHTML(e, data, '')).join('');
   }
+}
+
+// One card for a topic or a group (home page, and a group's hub page).
+// Empty ones are a non-clickable "Coming soon" card.
+function topicCardHTML(entry, data, base) {
+  const qs = entryQuestions(entry, data);
+  const n = qs.length;
+  if (!n) {
+    return `<div class="topic-card is-soon" aria-disabled="true" style="--card-accent:${entry.accent}">
+      <div class="tc-head"><span class="topic-icon">${entry.icon}</span><span class="badge">Coming soon</span></div>
+      <h3>${entry.label}</h3>
+      <p class="tc-tag">${entry.tagline}</p>
+      <div class="diffbar is-empty" aria-hidden="true"></div>
+      <div class="tc-foot"><span>Problems on the way</span></div>
+    </div>`;
+  }
+  const c = { easy: 0, medium: 0, hard: 0 };
+  qs.forEach(q => { c[q.difficulty]++; });
+  const solved = qs.filter(q => getSolvedSet(q._tk).has(q.id)).length;
+  const subs = entry.isGroup ? groupTopics(entry.key).length : 0;
+  return `<a class="topic-card" href="${base}${entry.key}/" style="--card-accent:${entry.accent}">
+    <div class="tc-head"><span class="topic-icon">${entry.icon}</span><span class="tc-count">${n} question${n !== 1 ? 's' : ''}</span></div>
+    <h3>${entry.label}</h3>
+    <p class="tc-tag">${entry.tagline}${subs ? ` <span class="tc-subs">${subs} sub-topics</span>` : ''}</p>
+    ${diffBarHTML(c)}
+    <div class="tc-foot">
+      <span>${SHOW_PROGRESS ? `<b>${solved}</b> / ${n} solved` : ''}</span>
+      <span class="tc-arrow" aria-hidden="true">→</span>
+    </div>
+  </a>`;
 }
 
 // A thin easy/medium/hard bar used on topic cards and the topic header.
@@ -1308,17 +1421,16 @@ const GOO_ALL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const GOO_ABOUT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>';
 
 function initTopicMenu() {
-  initTopicAvailability();
   const links = document.querySelector('.nav-links');
   const controls = document.querySelector('.nav-controls');
   const logo = document.querySelector('.logo');
-  if (!links || !controls) { initMobileMenu(); return; }
+  if (!links || !controls) { initMobileMenu(); initTopicAvailability(); return; }
 
   const isHome = !!document.getElementById('topicGrid');
   const items = [{ label: 'All topics', href: logo ? logo.getAttribute('href') : '/', icon: GOO_ALL_ICON, accent: 'var(--goo-fg)', active: isHome }];
   links.querySelectorAll('a').forEach(a => {
-    const label = a.textContent.trim();
-    const t = TOPICS[label];
+    const label = (a.firstChild && a.firstChild.nodeType === 3 ? a.firstChild.textContent : a.textContent).trim();
+    const t = TOPICS[label] || Object.values(TOPIC_GROUPS).find(g => g.label === label);
     items.push({
       label, href: a.getAttribute('href') || a.dataset.soonHref,
       icon: t ? t.icon : GOO_ABOUT_ICON,
@@ -1411,6 +1523,8 @@ function initTopicMenu() {
     else if (e.key === 'Tab') { setOpen(false); }
   });
   document.addEventListener('click', (e) => { if (open && !wrap.contains(e.target)) setOpen(false); });
+  // Grey out links to topics with no questions yet (after the menu is built from the plain links).
+  initTopicAvailability();
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && open) { setOpen(false); trigger.focus(); }
   });
@@ -1598,7 +1712,7 @@ function initSpotlightSearch() {
   }
 
   function topicResults(tokens) {
-    return Object.values(TOPICS)
+    return homeEntries().flatMap(e => (e.isGroup ? [e, ...groupTopics(e.key)] : [e]))
       .filter(t => !_emptyTopicKeys.has(t.key))
       .filter(t => !tokens.length || tokens.every(tok => t.label.toLowerCase().includes(tok)))
       .map(t => ({ type: 't', topic: t }));

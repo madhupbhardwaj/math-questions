@@ -9,7 +9,9 @@
  *   q/<id>/index.html          one page per question (text in the HTML, own preview picture)
  *   assets/og/<id>.png         1200×630 preview picture (the site's image card)
  *   assets/data/questions.json snapshot so first-time visitors see questions instantly
- *   <topic>/index.html         static list of the topic's questions (between @questions markers)
+ *   <topic>/index.html         static list of the topic's questions (between @questions markers);
+ *                              sub-topics live at <group>/<sub-topic>/ (e.g. coordinate-geometry/circles/)
+ *                              and the group's hub page lists all of their questions
  *   sitemap.xml, robots.txt, 404.html
  *
  * Requires: playwright (+ Chromium).
@@ -23,7 +25,7 @@ const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const SITE = 'https://problemset.in';
-const TOPIC_ORDER = ['number-theory', 'trigonometry', 'calculus', 'combinatorics', 'algebra'];
+// The topics, groups and their order come from TOPICS / TOPIC_GROUPS in assets/app.js.
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true }); fs.writeFileSync(path.join(ROOT, f), s); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -53,8 +55,8 @@ function layout() {
   const footer = absolute(between(about, '<!-- @footer -->\n', '<!-- /@footer -->'));
   const ver = (about.match(/app\.js\?v=([\w-]+)/) || [])[1];
   const topicPages = {};
-  for (const k of TOPIC_ORDER) topicPages[k] = read(`${k}/index.html`);
-  return { head, header, footer, ver, topicPages };
+  const topicPage = k => (topicPages[k] = topicPages[k] || read(`${k}/index.html`));
+  return { head, header, footer, ver, topicPage };
 }
 
 function pageHead(L, { title, description, url, image, katex }) {
@@ -113,7 +115,7 @@ function bgLayer(motifSvg) {
 }
 
 function topicMotif(L, key) {
-  return between(L.topicPages[key], '<!-- @bg -->\n', '<!-- /@bg -->').match(/<svg class="bg-motif"[\s\S]*<\/svg>/)[0];
+  return between(L.topicPage(key), '<!-- @bg -->\n', '<!-- /@bg -->').match(/<svg class="bg-motif"[\s\S]*<\/svg>/)[0];
 }
 
 // ---------- page templates ----------
@@ -123,7 +125,9 @@ function questionPage(L, q) {
   const shortText = q.plain.length > 70 ? q.plain.slice(0, 68).replace(/\s+\S*$/, '') + '…' : q.plain;
   const title = `${q.topicLabel} question: ${shortText} — problemset`;
   const description = (q.plain.length > 155 ? q.plain.slice(0, 152).replace(/\s+\S*$/, '') + '…' : q.plain);
-  const header = L.header.replace(`<a href="/${q.topic}/">`, `<a href="/${q.topic}/" class="active">`);
+  const navKey = q.group ? q.group.key : q.topic;
+  const header = L.header.replace(`<a href="/${navKey}/">`, `<a href="/${navKey}/" class="active">`);
+  const groupCrumb = q.group ? `<a href="/${q.group.key}/">${esc(q.group.label)}</a><span aria-hidden="true">/</span>` : '';
   const ld = { '@context': 'https://schema.org', '@type': 'Quiz', name: `${q.topicLabel} question ${q.index + 1}`, about: q.topicLabel, educationalLevel: 'Undergraduate',
     url, hasPart: [{ '@type': 'Question', text: q.plain, eduQuestionType: 'Problem' }], isPartOf: { '@type': 'WebSite', name: 'problemset', url: SITE } };
   return `<!DOCTYPE html>
@@ -133,7 +137,7 @@ ${pageHead(L, { title, description, url, image, katex: true })}<script type="app
 ${bgLayer(topicMotif(L, q.topic))}${header}
 <main id="content" class="page page-topic page-question container">
   <nav class="crumbs" aria-label="Breadcrumb">
-    <a href="/">Home</a><span aria-hidden="true">/</span><a href="/${q.topic}/">${esc(q.topicLabel)}</a><span aria-hidden="true">/</span><span aria-current="page" id="qPosition">Question ${q.index + 1} of ${q.count}</span>
+    <a href="/">Home</a><span aria-hidden="true">/</span>${groupCrumb}<a href="/${q.topic}/">${esc(q.topicLabel)}</a><span aria-hidden="true">/</span><span aria-current="page" id="qPosition">Question ${q.index + 1} of ${q.count}</span>
   </nav>
   <header class="topic-head">
     <span class="topic-head-icon" id="topicHeadIcon" aria-hidden="true"></span>
@@ -160,8 +164,8 @@ ${scripts(L, `initQuestionPage(${JSON.stringify(q.id)}, ${JSON.stringify(q.topic
 `;
 }
 
-function notFoundPage(L, topics) {
-  const chips = TOPIC_ORDER.map(k => `<a class="nf-chip" href="/${k}/" style="--card-accent: var(--accent-${topics[k].accentKey})"><span class="nf-chip-ic">${topics[k].icon}</span>${esc(topics[k].label)}</a>`).join('\n        ');
+function notFoundPage(L, home) {
+  const chips = home.map(t => `<a class="nf-chip" href="/${t.key}/" style="--card-accent: var(--accent-${t.accentKey})"><span class="nf-chip-ic">${t.icon}</span>${esc(t.label)}</a>`).join('\n        ');
   return `<!DOCTYPE html>
 <html lang="en">
 ${pageHead(L, { title: 'Page not found — problemset', description: 'This page does not exist. Browse the problemset topics or search every question.', url: `${SITE}/404.html`, image: `${SITE}/assets/og-image.png`, katex: false })
@@ -195,8 +199,8 @@ function topicStaticList(questions) {
   return `\n<ol class="q-static-list">\n${questions.map(q => `  <li><a href="/q/${q.id}/">${esc(q.plain)}</a></li>`).join('\n')}\n</ol>\n`;
 }
 
-function sitemap(questions) {
-  const urls = ['/', ...TOPIC_ORDER.map(k => `/${k}/`), '/about/', ...questions.map(q => `/q/${q.id}/`)];
+function sitemap(pageKeys, questions) {
+  const urls = ['/', ...pageKeys.map(k => `/${k}/`), '/about/', ...questions.map(q => `/q/${q.id}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -211,18 +215,25 @@ function sitemap(questions) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await page.goto(base + '/about/', { waitUntil: 'domcontentloaded' });
-    const { data, topics } = await page.evaluate(async () => {
+    const { data, topics, home } = await page.evaluate(async () => {
       const data = await fetchFreshData();
+      const info = t => ({ key: t.key, label: t.label, icon: t.icon, group: t.group || null, accentKey: (t.accent.match(/--accent-(\w+)/) || [])[1],
+        children: t.isGroup ? groupTopics(t.key).map(c => c.key) : null });
       const topics = {};
-      Object.values(TOPICS).forEach(t => { topics[t.key] = { label: t.label, icon: t.icon, accentKey: (t.accent.match(/--accent-(\w+)/) || [])[1] }; });
+      Object.values(TOPICS).forEach(t => { topics[t.key] = info(t); });
+      const home = homeEntries().map(info);
       for (const k of Object.keys(data)) data[k].questions.forEach(q => { q.plain = latexToPlain(q.q); });
-      return { data, topics };
+      return { data, topics, home };
     });
     await ctx.close();
+    const TOPIC_ORDER = Object.keys(topics);
+    const groups = home.filter(h => h.children);
+    const pageKeys = home.flatMap(h => [h.key, ...(h.children || [])]);
     const questions = [];
     for (const k of TOPIC_ORDER) {
       const qs = data[k] ? data[k].questions : [];
-      qs.forEach((q, i) => questions.push({ ...q, topic: k, topicLabel: topics[k].label, accentKey: topics[k].accentKey, index: i, count: qs.length }));
+      const group = topics[k].group ? groups.find(g => g.key === topics[k].group) : null;
+      qs.forEach((q, i) => questions.push({ ...q, topic: k, topicLabel: topics[k].label, accentKey: topics[k].accentKey, group, index: i, count: qs.length }));
     }
     if (!questions.length) throw new Error('No questions found: refusing to overwrite the site.');
     console.log(`Loaded ${questions.length} questions.`);
@@ -293,13 +304,15 @@ function sitemap(questions) {
     const clean = JSON.parse(JSON.stringify(data));
     for (const k of Object.keys(clean)) clean[k].questions.forEach(q => { delete q.plain; });
     write('assets/data/questions.json', JSON.stringify({ data: clean }) + '\n');
-    for (const k of TOPIC_ORDER) {
+    for (const k of pageKeys) {
       const f = `${k}/index.html`;
-      const html = read(f).replace(/<!-- @questions -->[\s\S]*?<!-- \/@questions -->/, `<!-- @questions -->${topicStaticList(questions.filter(q => q.topic === k))}<!-- /@questions -->`);
+      const g = groups.find(x => x.key === k);
+      const own = g ? questions.filter(q => g.children.includes(q.topic)) : questions.filter(q => q.topic === k);
+      const html = read(f).replace(/<!-- @questions -->[\s\S]*?<!-- \/@questions -->/, `<!-- @questions -->${topicStaticList(own)}<!-- /@questions -->`);
       write(f, html);
     }
-    write('404.html', notFoundPage(L, topics));
-    write('sitemap.xml', sitemap(questions));
+    write('404.html', notFoundPage(L, home));
+    write('sitemap.xml', sitemap(pageKeys, questions));
     write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
     console.log(`Wrote ${questions.length} question pages, ${todo.length} new image(s), sitemap, 404.`);
   } finally {

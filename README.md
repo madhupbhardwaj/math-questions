@@ -11,7 +11,7 @@ Reach out to me on discord at my user ID: @madhup.bh
 
 `assets/app.js` and `assets/styles.css` are cached by browsers and Cloudflare for up to 4 hours.
 Every page links them with a version number, e.g. `assets/app.js?v=20261108`.
-**Whenever you change either file, update that number in all 7 `index.html` files** (use today's date)
+**Whenever you change either file, update that number in every hand-made page** (`index.html`, `404.html`, `about/`, the topic folders and the 6 pages under `coordinate-geometry/`) (use today's date)
 so visitors get the new version immediately instead of hours later.
 
 ## Where the questions come from
@@ -32,3 +32,15 @@ A topic with no questions in the sheet is automatically shown as **Coming soon**
 home page and every link to it (Topics menu, footer, previous/next topic, search) are greyed out and
 can't be clicked. Add a question for that topic to the sheet and the links start working again on
 their own — nothing to change in the code.
+
+## Coordinate Geometry
+
+Coordinate Geometry has a hub page (`/coordinate-geometry/`) and five sub-topic pages:
+`straight-lines/`, `circles/`, `parabola/`, `ellipse/`, `hyperbola/`.
+
+To add a question to it, set the sheet's **Topic** to one of:
+**Straight Lines**, **Circles**, **Parabola**, **Ellipse**, **Hyperbola**
+(add these as options to the Topic question in the Google Form). Small differences like
+"Circle" or "Coordinate Geometry - Parabolas" are understood too.
+
+Each sub-topic shows "Coming soon" until it has a question. The hub page lists all of their questions.
