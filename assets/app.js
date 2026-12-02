@@ -649,6 +649,91 @@ function liftTallDelimiters(card) {
   });
 }
 
+// Phones and tablets (incl. iPads that report themselves as a Mac).
+const IS_TOUCH_DEVICE = (() => {
+  try {
+    return window.matchMedia('(pointer: coarse)').matches ||
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  } catch (e) { return false; }
+})();
+
+function withTimeout(promise, ms, msg) {
+  let t;
+  return Promise.race([
+    promise,
+    new Promise((_, rej) => { t = setTimeout(() => rej(new Error(msg || 'timed out')), ms); })
+  ]).finally(() => clearTimeout(t));
+}
+
+const SHARE_FILENAME = 'problemset-question.png';
+
+function downloadBlob(blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = SHARE_FILENAME;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// Fallback for phones/tablets when the clipboard write isn't allowed: show the
+// finished image. Each button is a fresh tap, so Share / Copy / Save work here
+// even when they wouldn't after the wait for the image.
+function showSharePreview(blob) {
+  const url = URL.createObjectURL(blob);
+  const file = (typeof File === 'function') ? new File([blob], SHARE_FILENAME, { type: 'image/png' }) : null;
+  const canShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+  const canCopy = !!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
+
+  const overlay = document.createElement('div');
+  overlay.className = 'share-preview';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Question image');
+  overlay.innerHTML = `
+    <div class="share-preview-box">
+      <img class="share-preview-img" alt="Question as an image">
+      <p class="share-preview-hint">Press and hold the image to copy or save it.</p>
+      <div class="share-preview-actions">
+        ${canShare ? '<button type="button" data-act="share">Share</button>' : ''}
+        ${canCopy ? '<button type="button" data-act="copy">Copy</button>' : ''}
+        <button type="button" data-act="save">Save</button>
+        <button type="button" data-act="close">Close</button>
+      </div>
+    </div>`;
+  overlay.querySelector('img').src = url;
+
+  const close = () => {
+    overlay.remove();
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+
+  overlay.addEventListener('click', async e => {
+    if (e.target === overlay) { close(); return; }
+    const act = e.target.closest('button')?.dataset.act;
+    if (!act) return;
+    if (act === 'close') close();
+    else if (act === 'save') { downloadBlob(blob); }
+    else if (act === 'share') {
+      try { await navigator.share({ files: [file] }); close(); }
+      catch (err) { if (err && err.name !== 'AbortError') problemsetToast('Could not share — press and hold the image'); }
+    } else if (act === 'copy') {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        problemsetToast('✓ Image copied to clipboard');
+        close();
+      } catch (err) { problemsetToast('Could not copy — press and hold the image'); }
+    }
+  });
+  document.body.appendChild(overlay);
+}
+
 async function copyQuestionAsImage(item, qEl, accent, topicLabel, btn) {
   const original = btn.innerHTML;
   btn.disabled = true;
@@ -712,42 +797,54 @@ async function copyQuestionAsImage(item, qEl, accent, topicLabel, btn) {
     liftTallDelimiters(card);
 
     const bg = getComputedStyle(document.body).backgroundColor || '#0a0a0b';
-    // Keep the bitmap under ~16 million pixels: iPhones refuse bigger canvases.
+    // Phones/tablets: 2x is plenty sharp and draws ~2x faster than 3x with far
+    // less memory (iOS kills pages that use too much canvas memory). Also keep
+    // the bitmap well under iOS's ~16-million-pixel canvas limit.
     const area = Math.max(1, card.offsetWidth * card.offsetHeight);
-    const scale = Math.max(1, Math.min(3, Math.max(2, window.devicePixelRatio || 2), Math.sqrt(16e6 / area)));
+    const maxScale = IS_TOUCH_DEVICE ? 2 : 3;
+    const maxPixels = IS_TOUCH_DEVICE ? 8e6 : 16e6;
+    const scale = Math.max(1, Math.min(maxScale, Math.max(2, window.devicePixelRatio || 2), Math.sqrt(maxPixels / area)));
     // html2canvas's own renderer. (Its foreignObject mode always came out blank
     // on this site because of the external font/KaTeX stylesheets, so drawing
     // with it first only doubled the time; the fixes in buildShareQuestionHTML,
     // fitShareMath and liftTallDelimiters target this renderer.)
-    const canvas = await html2canvas(card, {
+    const canvas = await withTimeout(html2canvas(card, {
       backgroundColor: bg,
       scale,
       logging: false,
       useCORS: true,
+      imageTimeout: 4000,
+      // html2canvas copies the WHOLE page into a hidden frame and waits for every
+      // <img> in it to load — with no time limit. Safari never loads lazy images
+      // (e.g. the donation QR code) inside that hidden frame, so on iPhone/iPad
+      // the capture waited forever. Copy only the card: nothing else to wait
+      // for, and far less work on slower phones.
+      ignoreElements: el => el.parentNode === document.body && el !== card,
       // Tall (long) questions: make sure the capture viewport fits the whole card
       windowWidth: Math.max(window.innerWidth, card.offsetWidth + 40),
       windowHeight: Math.max(window.innerHeight, card.offsetHeight + 40)
-    });
+    }), 25000, 'image render timed out');
     if (isCanvasBlank(canvas)) throw new Error('blank capture');
 
     const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
     if (!blob) throw new Error('toBlob returned null');
 
     resolveBlob(blob);
-    const copied = clipboardWrite ? await clipboardWrite.then(() => true, () => false) : false;
+    // Don't let a clipboard prompt that never settles keep the button spinning.
+    const copied = clipboardWrite
+      ? await withTimeout(clipboardWrite, 8000, 'clipboard timed out').then(() => true, () => false)
+      : false;
 
     if (copied) {
       problemsetToast('✓ Image copied to clipboard');
+    } else if (IS_TOUCH_DEVICE) {
+      // Phones/tablets often refuse the clipboard write (and silently ignore
+      // the download link) once the tap is "used up" by the wait. Show the
+      // image instead: long-press to copy/save, or tap Share / Save.
+      showSharePreview(blob);
     } else {
       // Clipboard image writes aren't supported everywhere — fall back to download.
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'problemset-question.png';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadBlob(blob);
       problemsetToast('✓ Image saved');
     }
   } catch (err) {
@@ -918,6 +1015,9 @@ function renderQuestionItem(item, index, accent, topicLabel, topicKey, onProgres
 
   // Copy-as-image button — also must not toggle the answer.
   const imgBtn = qEl.querySelector('.img-btn');
+  // Start downloading the image library the moment a finger touches the
+  // button, so slow mobile connections don't add to the wait after the tap.
+  if (imgBtn) imgBtn.addEventListener('pointerdown', () => { ensureHtml2Canvas().catch(() => {}); }, { once: true, passive: true });
   if (imgBtn) imgBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     copyQuestionAsImage(item, qEl, accent, topicLabel, imgBtn);

@@ -1075,6 +1075,32 @@ html.cursor-text .cursor-dot, html.cursor-text .cursor-ring { opacity: 0 !import
 .share-card .diff-label { font-size: 11px; }
 .share-card-url { font-family: var(--mono); font-size: 13px; color: var(--text-faint); }
 
+/* Phone/tablet fallback when the image can't go straight to the clipboard */
+.share-preview {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(0, 0, 0, 0.72);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.share-preview-box {
+  width: 100%; max-width: 560px; max-height: 100%; overflow: auto;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 16px;
+  padding: 16px; display: flex; flex-direction: column; gap: 12px; color: var(--text);
+}
+.share-preview-img {
+  display: block; width: 100%; height: auto; border-radius: 10px;
+  -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto;
+}
+.share-preview-hint { margin: 0; font-size: 13px; color: var(--text-faint); text-align: center; }
+.share-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.share-preview-actions button {
+  flex: 1 1 auto; min-width: 72px; min-height: 44px; padding: 10px 14px;
+  border-radius: 10px; border: 1px solid var(--border); background: transparent;
+  color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+}
+.share-preview-actions button[data-act="share"],
+.share-preview-actions button[data-act="copy"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
 /* ==========================================================================
    RESPONSIVE
    ========================================================================== */
