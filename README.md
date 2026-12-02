@@ -5,7 +5,7 @@ the general criteria of problem solving.
 
 This is currently only for under-grad level. I plan to expand this as I expand my own Mathematical skills.
 
-Reach out to me on discord at my user ID: @madhup.bh
+Reach out to me on discord at my user ID: @madhupbhardwaj
 
 ## Updating the site's CSS/JS
 
