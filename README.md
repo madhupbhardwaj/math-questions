@@ -11,7 +11,7 @@ Reach out to me on discord at my user ID: @madhupbhardwaj
 
 `assets/app.js` and `assets/styles.css` are cached by browsers and Cloudflare for up to 4 hours.
 Every page links them with a version number, e.g. `assets/app.js?v=20261108`.
-**Whenever you change either file, update that number in every hand-made page** (`index.html`, `404.html`, `about/`, the topic folders and the 6 pages under `coordinate-geometry/`) (use today's date)
+**Whenever you change either file, update that number in every hand-made page** (`index.html`, `404.html`, `about/`, `today/`, the topic folders and the 6 pages under `coordinate-geometry/`) (use today's date)
 so visitors get the new version immediately instead of hours later.
 
 ## Where the questions come from
