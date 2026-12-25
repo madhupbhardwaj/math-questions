@@ -10,6 +10,7 @@ const SHEET_CSV_URL = window.PS_SHEET_CSV_URL || SHEET_LIVE_CSV_URL;
 const SHOW_IMAGES = false; // set to true to bring images back
 const SHOW_DONATION = true; // set to false to hide the "Support this project" card
 const SHOW_PROGRESS = true; // set to false to hide "Mark solved" buttons and the solved counter
+const SHOW_HOLIDAY_BANNER = true; // seasonal greeting above the header: set to false to take it down
 
 const TOPICS = {
   "Number Theory": {
@@ -2184,3 +2185,44 @@ function initContributeBanner() {
   // The top "Suggest a question" strip was removed in the redesign; the link
   // now lives in the footer. Kept as a no-op so older pages don't break.
 }
+
+// ============================================================
+// HOLIDAY BANNER (seasonal)
+// A slim greeting above the header on every page. Controlled by
+// SHOW_HOLIDAY_BANNER, which also puts the Santa hat on the logo.
+// Visitors can close the banner; that choice is remembered.
+// ============================================================
+function initSantaHat() {
+  if (!SHOW_HOLIDAY_BANNER) return;
+  const hat = '<svg class="santa-hat" viewBox="0 0 32 26" aria-hidden="true"><path d="M5 20C6 9 14 2 22 3c4 .6 6 4 6.5 9-2.5-3-4.5-3.500-6-2.500 2 3 3.5 6.500 4 10.500z" fill="#d7263d"/><path d="M14 6c-4 3-6 7-6.500 12" stroke="#ff6b7a" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="28.5" cy="13" r="3.4" fill="#fff"/><rect x="2" y="18" width="26" height="7" rx="3.5" fill="#fff"/></svg>';
+  document.querySelectorAll('.logo-mark').forEach(mark => {
+    if (mark.querySelector('.santa-hat')) return;
+    mark.classList.add('has-hat');
+    mark.insertAdjacentHTML('beforeend', hat);
+  });
+}
+
+function initHolidayBanner() {
+  const KEY = 'problemset_holiday_2026_closed';
+  const header = document.querySelector('.site-header');
+  if (!SHOW_HOLIDAY_BANNER || !header || document.querySelector('.holiday')) return;
+  try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+
+  const tree = '<svg class="holiday-tree" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 3 15 9h-2.5l4 5H14l4.5 5h-17L6 14H3.5l4-5H5z" fill="#2f9a55"/><path d="M8.6 19h2.8v3H8.6z" fill="#8a5a2b"/><path d="m10 0 .9 2 2.1.2-1.6 1.4.5 2.1L10 4.6 8.1 5.7l.5-2.1L7 2.2 9.1 2z" fill="#ffe08a"/><circle cx="8" cy="11" r="1" fill="#ffe08a"/><circle cx="12.5" cy="15" r="1" fill="#ff5a4f"/><circle cx="6.5" cy="16.5" r="1" fill="#6fd3ff"/></svg>';
+  const bar = document.createElement('aside');
+  bar.className = 'holiday';
+  bar.setAttribute('aria-label', 'Holiday greeting');
+  bar.innerHTML = `
+    <span class="holiday-snow" aria-hidden="true"></span>
+    <p class="holiday-text">${tree}<span><strong>Merry Christmas</strong> &amp; Happy Holidays <span class="holiday-from">from ProblemSet</span></span>${tree}</p>
+    <button type="button" class="holiday-close" aria-label="Close holiday greeting">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>`;
+  bar.querySelector('.holiday-close').addEventListener('click', () => {
+    bar.remove();
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+  });
+  header.parentNode.insertBefore(bar, header);
+}
+initSantaHat();
+initHolidayBanner();
