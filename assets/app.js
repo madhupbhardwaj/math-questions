@@ -1490,6 +1490,7 @@ function topicCardHTML(entry, data, base) {
     <div class="tc-head"><span class="topic-icon">${entry.icon}</span><span class="tc-count">${n} question${n !== 1 ? 's' : ''}</span></div>
     <h3>${entry.label}</h3>
     <p class="tc-tag">${entry.tagline}${subs ? ` <span class="tc-subs">${subs} sub-topics</span>` : ''}</p>
+    <span class="tc-cta">Practise</span>
     ${diffBarHTML(c)}
     <div class="tc-foot">
       <span>${SHOW_PROGRESS ? `<b>${solved}</b> / ${n} solved` : ''}</span>
@@ -2315,3 +2316,16 @@ function initSegmentedControl() {
   move();
 }
 initSegmentedControl();
+
+// Puts the topic name at the left of the sticky filter bar.
+function initLocalNav() {
+  const bar = document.getElementById('toolbar');
+  const title = document.querySelector('.topic-head h1');
+  if (!bar || !title) return;
+  const name = document.createElement('span');
+  name.className = 'local-title';
+  name.setAttribute('aria-hidden', 'true');
+  name.textContent = title.textContent.trim();
+  bar.prepend(name);
+}
+initLocalNav();
