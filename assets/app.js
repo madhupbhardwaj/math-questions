@@ -10,7 +10,6 @@ const SHEET_CSV_URL = window.PS_SHEET_CSV_URL || SHEET_LIVE_CSV_URL;
 const SHOW_IMAGES = false; // set to true to bring images back
 const SHOW_DONATION = true; // set to false to hide the "Support this project" card
 const SHOW_PROGRESS = true; // set to false to hide "Mark solved" buttons and the solved counter
-const SHOW_CUSTOM_CURSOR = false; // set to true to bring back the dot-and-ring cursor
 const SHOW_HOLIDAY_BANNER = true; // seasonal greeting above the header: set to false to take it down
 
 const TOPICS = {
@@ -1490,7 +1489,6 @@ function topicCardHTML(entry, data, base) {
     <div class="tc-head"><span class="topic-icon">${entry.icon}</span><span class="tc-count">${n} question${n !== 1 ? 's' : ''}</span></div>
     <h3>${entry.label}</h3>
     <p class="tc-tag">${entry.tagline}${subs ? ` <span class="tc-subs">${subs} sub-topics</span>` : ''}</p>
-    <span class="tc-cta">Practise</span>
     ${diffBarHTML(c)}
     <div class="tc-foot">
       <span>${SHOW_PROGRESS ? `<b>${solved}</b> / ${n} solved` : ''}</span>
@@ -1516,7 +1514,7 @@ function initCursorGlow() {
   // Precision cursor: a small dot that tracks the pointer exactly, plus a thin
   // ring that follows with a light easing. The ring expands and takes the page's
   // accent colour over clickable things; text fields keep the native I-beam.
-  if (!SHOW_CUSTOM_CURSOR || !window.matchMedia('(pointer: fine)').matches) return;
+  if (!window.matchMedia('(pointer: fine)').matches) return;
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2293,39 +2291,3 @@ function initHolidayBanner() {
 }
 initSantaHat();
 initHolidayBanner();
-
-// Slides a highlight behind the selected difficulty filter.
-function initSegmentedControl() {
-  const group = document.querySelector('.filter-pills');
-  if (!group || !window.ResizeObserver) return;
-  const thumb = document.createElement('span');
-  thumb.className = 'seg-thumb';
-  thumb.setAttribute('aria-hidden', 'true');
-  group.prepend(thumb);
-  group.classList.add('has-thumb');
-  const move = () => {
-    const active = group.querySelector('.pill.active');
-    if (!active) return;
-    thumb.style.width = active.offsetWidth + 'px';
-    thumb.style.transform = `translateX(${active.offsetLeft}px)`;
-  };
-  const sizes = new ResizeObserver(move);
-  sizes.observe(group);
-  const picks = new MutationObserver(move);
-  group.querySelectorAll('.pill').forEach(p => { sizes.observe(p); picks.observe(p, { attributes: true, attributeFilter: ['class'] }); });
-  move();
-}
-initSegmentedControl();
-
-// Puts the topic name at the left of the sticky filter bar.
-function initLocalNav() {
-  const bar = document.getElementById('toolbar');
-  const title = document.querySelector('.topic-head h1');
-  if (!bar || !title) return;
-  const name = document.createElement('span');
-  name.className = 'local-title';
-  name.setAttribute('aria-hidden', 'true');
-  name.textContent = title.textContent.trim();
-  bar.prepend(name);
-}
-initLocalNav();
