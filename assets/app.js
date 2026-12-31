@@ -936,7 +936,7 @@ function renderQuestionItem(item, index, accent, topicLabel, topicKey, onProgres
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15-5-5L5 21"/></svg>
             Image
           </button>
-          <button class="share-btn" data-qid="${item.id}" aria-label="Copy shareable link" title="Copy link to this question">
+          <button class="share-btn" data-qid="${item.id}" aria-label="Share this question" title="Share this question">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5 15.4 6.5M8.6 13.5l6.8 4"/></svg>
             Share
           </button>
@@ -996,9 +996,26 @@ function renderQuestionItem(item, index, accent, topicLabel, topicKey, onProgres
   }
 
   const shareBtn = qEl.querySelector('.share-btn');
+  // On phones, Share sends the question's picture together with its link.
+  // The picture is fetched as soon as a finger touches the button, because the
+  // share sheet must open soon after the tap.
+  const sharesImage = !!(navigator.share && navigator.canShare && window.matchMedia('(pointer: coarse)').matches);
+  let shareImage = null;
+  const loadShareImage = () => shareImage || (shareImage = fetch(`/assets/og/${encodeURIComponent(item.id)}.png`)
+    .then(r => r.ok ? r.blob() : null)
+    .then(b => b && new File([b], `problemset-${item.id}.png`, { type: 'image/png' }))
+    .catch(() => null));
+  if (sharesImage) shareBtn.addEventListener('pointerdown', loadShareImage, { passive: true });
   shareBtn.addEventListener('click', async (e) => {
     e.stopPropagation();
     const url = `${location.origin}/q/${encodeURIComponent(item.id)}/`;
+    if (sharesImage) {
+      // A very new question has no picture yet: share just the link.
+      const file = await loadShareImage();
+      const data = file && navigator.canShare({ files: [file] }) ? { files: [file], text: url } : { url };
+      try { await navigator.share(data); return; }
+      catch (err) { if (err && err.name === 'AbortError') return; }
+    }
     try {
       await navigator.clipboard.writeText(url);
       const original = shareBtn.innerHTML;
