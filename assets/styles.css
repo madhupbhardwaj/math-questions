@@ -1317,3 +1317,17 @@ html.theme-vt *:not(.liquid-toggle):not(.liquid-toggle *)::after { transition: n
 
 /* ---------- Today's set (/today/) ---------- */
 .today-count { margin: 0 0 16px; color: var(--text-muted, inherit); font-size: 14px; min-height: 1.5em; }
+
+/* ---------- Tags ---------- */
+.tag-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tag-bar[hidden] { display: none; }
+.tag-chip, .q-tag {
+  font: 500 12.5px/1.4 var(--sans); color: var(--text-dim); border: 1px solid var(--border);
+  border-radius: 999px; background: none; text-decoration: none; cursor: pointer;
+}
+.tag-chip { padding: 6px 12px; }
+.tag-chip span { opacity: 0.6; margin-left: 4px; }
+.tag-chip:hover, .q-tag:hover { color: var(--text); border-color: var(--border-hover); }
+.tag-chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.q-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.q-tag { padding: 2px 10px; }

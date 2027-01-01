@@ -7,6 +7,7 @@
 const SHEET_LIVE_CSV_URL = "https://docs.google.com/spreadsheets/d/1M8z8EGcB6uo_P_IzucqIjjoEPRByeSBhByEI98ckxpQ/export?format=csv&gid=1277823553";
 const SHEET_PUBLISHED_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRFvuUAIJ9sPxu4uKkmBmP3GMlyRKhnYbp_L6wu7FtvI9R5SQiPfQz-kOUMTCPxhD6nXdyvER9mfTsa/pub?gid=1277823553&single=true&output=csv";
 const SHEET_CSV_URL = window.PS_SHEET_CSV_URL || SHEET_LIVE_CSV_URL;
+const SHOW_TAGS = true; // custom tags from the sheet's "Tags" column
 const SHOW_IMAGES = false; // set to true to bring images back
 const SHOW_DONATION = true; // set to false to hide the "Support this project" card
 const SHOW_PROGRESS = true; // set to false to hide "Mark solved" buttons and the solved counter
@@ -220,6 +221,21 @@ function questionId(row) {
   return 'h' + h.toString(36);
 }
 
+// "Tags" cell → list. Separate tags with commas: "Telescopic Series, AM-GM".
+function parseTags(raw) {
+  const tags = new Map();
+  String(raw || '').split(/[,;\n]+/).forEach(t => {
+    const name = t.replace(/\s+/g, ' ').trim();
+    const slug = tagSlug(name);
+    if (slug && !tags.has(slug)) tags.set(slug, name);
+  });
+  return Array.from(tags.values());
+}
+
+function tagSlug(name) {
+  return String(name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+}
+
 function buildDataFromRows(rows) {
   const seen = new Set();
   const data = {};
@@ -238,7 +254,8 @@ function buildDataFromRows(rows) {
       a: autoWrapLatex((row["Answer"] || "").trim()) || "No solution provided yet.",
       difficulty: normalizeDifficulty(row["Difficulty"]),
       img: normalizeImageUrl((row["Image"] || "").trim()),
-      solutionLink: safeUrl(row["Solution Link"])
+      solutionLink: safeUrl(row["Solution Link"]),
+      tags: parseTags(row["Tags"] || row["Tag"] || row["tags"])
     });
   });
 
@@ -945,6 +962,7 @@ function renderQuestionItem(item, index, accent, topicLabel, topicKey, onProgres
             <span class="solved-label">Mark solved</span>
           </button>` : ''}
         </div>
+        ${(SHOW_TAGS && topicKey && item.tags && item.tags.length) ? `<div class="q-tags">${item.tags.map(t => `<a class="q-tag" href="/${topicKey}/?tag=${encodeURIComponent(tagSlug(t))}" data-tag="${tagSlug(t)}">${_escHtml(t)}</a>`).join('')}</div>` : ''}
         <div class="q-answer"><div class="q-answer-inner"><span class="label">SOLUTION</span>${_escHtml(item.a)}</div></div>
       </div>
       <button class="chevron-btn" type="button" aria-expanded="false" aria-label="Show solution">
@@ -1108,13 +1126,72 @@ function initTopicPage(topicKey) {
   let allQuestions = [];
   let currentFilter = 'all';
   let currentSearch = '';
+  let currentTag = SHOW_TAGS ? tagSlug(new URLSearchParams(location.search).get('tag') || '') : '';
+
+  // One chip per tag used on this page, with the number of questions.
+  function renderTagBar() {
+    const toolbar = document.getElementById('toolbar');
+    if (!SHOW_TAGS || !toolbar) return;
+    const tags = new Map();
+    allQuestions.forEach(q => (q.tags || []).forEach(name => {
+      const slug = tagSlug(name);
+      const entry = tags.get(slug) || { name, count: 0 };
+      entry.count++;
+      tags.set(slug, entry);
+    }));
+    let bar = document.getElementById('tagBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'tagBar';
+      bar.className = 'tag-bar';
+      bar.setAttribute('role', 'group');
+      bar.setAttribute('aria-label', 'Filter by tag');
+      toolbar.after(bar);
+      bar.addEventListener('click', e => {
+        const chip = e.target.closest('button[data-tag]');
+        if (chip) setTag(chip.dataset.tag === currentTag ? '' : chip.dataset.tag);
+      });
+    }
+    if (currentTag && !tags.has(currentTag) && allQuestions.length) currentTag = '';
+    bar.hidden = !tags.size;
+    bar.innerHTML = Array.from(tags).sort((a, b) => a[1].name.localeCompare(b[1].name))
+      .map(([slug, t]) => `<button type="button" class="tag-chip" data-tag="${slug}">${_escHtml(t.name)} <span>${t.count}</span></button>`).join('');
+    markTag();
+  }
+
+  function markTag() {
+    document.querySelectorAll('#tagBar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tag === currentTag));
+  }
+
+  // The tag is kept in the address, so a filtered list can be shared.
+  function setTag(slug) {
+    currentTag = slug;
+    const url = new URL(location.href);
+    if (slug) url.searchParams.set('tag', slug); else url.searchParams.delete('tag');
+    url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+    markTag();
+    render();
+  }
+
+  // Tapping a tag on a question filters this page instead of reloading it.
+  main.addEventListener('click', e => {
+    const chip = e.target.closest('.q-tag');
+    if (!chip || !document.getElementById('tagBar') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setTag(chip.dataset.tag);
+    document.getElementById('tagBar').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, true);
 
   function render() {
     main.innerHTML = '';
     const filtered = allQuestions.filter(item => {
       const matchesFilter = currentFilter === 'all' || item.difficulty === currentFilter;
-      const matchesSearch = item.q.toLowerCase().includes(currentSearch.toLowerCase());
-      return matchesFilter && matchesSearch;
+      const text = SHOW_TAGS ? [item.q, ...(item.tags || [])].join(' ') : item.q;
+      const matchesSearch = text.toLowerCase().includes(currentSearch.toLowerCase());
+      const matchesTag = !currentTag || (item.tags || []).some(t => tagSlug(t) === currentTag);
+      return matchesFilter && matchesSearch && matchesTag;
     });
 
     if (allQuestions.length === 0) {
@@ -1130,7 +1207,7 @@ function initTopicPage(topicKey) {
         const input = document.getElementById('searchInput');
         if (input) input.value = '';
         document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.filter === 'all'));
-        render();
+        setTag('');
       });
       return;
     }
@@ -1213,6 +1290,7 @@ function initTopicPage(topicKey) {
     applyData(data);
     renderStats();
     renderPillCounts();
+    renderTagBar();
     render();
     open.forEach(id => {
       const el = main.querySelector(`.q-item[data-qid="${id}"]`);
@@ -1233,8 +1311,10 @@ function initTopicPage(topicKey) {
       if (sharedId !== null) {
         currentFilter = 'all';
         currentSearch = '';
+        currentTag = '';
       }
 
+      renderTagBar();
       render();
 
       if (sharedId !== null) {
@@ -1896,7 +1976,7 @@ function initSpotlightSearch() {
       (section ? section.questions : []).forEach(q => {
         const plain = latexToPlain(q.q);
         items.push({ type: 'q', topic: t, id: q.id, plain, difficulty: q.difficulty,
-                     hay: (plain + ' ' + t.label + ' ' + q.difficulty).toLowerCase() });
+                     hay: (plain + ' ' + t.label + ' ' + q.difficulty + ' ' + (SHOW_TAGS ? (q.tags || []).join(' ') : '')).toLowerCase() });
       });
     });
     return items;
