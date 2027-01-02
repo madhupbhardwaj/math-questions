@@ -1739,6 +1739,7 @@ function initTopicMenu() {
   if (mount) { mount.appendChild(wrap); wrap.classList.add('goo--left'); }
   else controls.appendChild(wrap);
   document.documentElement.classList.add('has-goo');
+  initTagMenu();
 
   const trigger = wrap.querySelector('.goo-trigger');
   const list = wrap.querySelector('.goo-list');
@@ -1798,6 +1799,93 @@ function initTopicMenu() {
   initTopicAvailability();
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && open) { setOpen(false); trigger.focus(); }
+  });
+}
+
+// ============================================================
+// TAGS MENU (next to the Topics menu) and the /tags/ page
+// ============================================================
+// Every tag in use, across all topics: [slug, {name, items}], A to Z.
+function collectTags(data) {
+  const tags = new Map();
+  Object.keys(data).forEach(k => data[k].questions.forEach(q => (q.tags || []).forEach(name => {
+    const slug = tagSlug(name);
+    if (!tags.has(slug)) tags.set(slug, { name, items: [] });
+    tags.get(slug).items.push(Object.assign({}, q, { _tk: k }));
+  })));
+  return Array.from(tags).sort((a, b) => a[1].name.localeCompare(b[1].name));
+}
+
+function initTagMenu() {
+  const mount = document.getElementById('topicMenuMount');
+  if (!SHOW_TAGS || !mount) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'tag-menu';
+  wrap.hidden = true; // until we know there is at least one tag
+  wrap.innerHTML = `
+    <button class="tag-menu-btn" type="button" aria-expanded="false" aria-controls="tagMenuList" aria-label="Browse by tag">
+      <span class="tag-menu-hash" aria-hidden="true">#</span><span class="tag-menu-label">Tags</span>
+    </button>
+    <ul class="tag-menu-list" id="tagMenuList" hidden></ul>`;
+  mount.after(wrap);
+  const btn = wrap.querySelector('button');
+  const list = wrap.querySelector('ul');
+  const setOpen = open => { list.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', () => setOpen(list.hidden));
+  document.addEventListener('click', e => { if (!wrap.contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { setOpen(false); btn.focus(); } });
+
+  function fill(data) {
+    const tags = collectTags(data);
+    wrap.hidden = !tags.length;
+    list.innerHTML = tags.map(([slug, t]) => `<li><a href="/tags/?tag=${encodeURIComponent(slug)}">${_escHtml(t.name)}<span>${t.items.length}</span></a></li>`).join('');
+  }
+  loadData(fill).then(fill).catch(() => {});
+}
+
+function initTagPage() {
+  const main = document.getElementById('questionList');
+  if (!main) return;
+  const wanted = tagSlug(new URLSearchParams(location.search).get('tag') || '');
+
+  function show(data) {
+    const tags = collectTags(data);
+    const entry = tags.find(([slug]) => slug === wanted) || (wanted ? null : tags[0]);
+    const title = entry ? entry[1].name : 'Tags';
+    document.getElementById('tagTitle').textContent = title;
+    document.title = `${title} — problemset`;
+
+    const bar = document.getElementById('tagBar');
+    bar.hidden = tags.length < 2 && !!entry;
+    bar.innerHTML = tags.map(([slug, t]) => `<a class="tag-chip" href="/tags/?tag=${encodeURIComponent(slug)}"${entry && slug === entry[0] ? ' aria-current="page"' : ''}>${_escHtml(t.name)} <span>${t.items.length}</span></a>`).join('');
+
+    const open = Array.from(main.querySelectorAll('.q-item.open')).map(el => el.dataset.qid);
+    const count = document.getElementById('tagCount');
+    if (!entry) {
+      count.textContent = '';
+      main.innerHTML = '<div class="empty-state">No questions with this tag yet.</div>';
+      return;
+    }
+    const items = entry[1].items;
+    count.textContent = `${items.length} question${items.length === 1 ? '' : 's'}`;
+    const list = document.createElement('div');
+    list.className = 'question-list';
+    items.forEach((item, i) => {
+      const t = findEntry(item._tk);
+      const el = renderQuestionItem(item, i, t.accent, t.label, item._tk);
+      list.appendChild(el);
+      if (open.includes(item.id)) setQuestionOpen(el, true);
+    });
+    main.innerHTML = '';
+    main.appendChild(list);
+    renderMath(main);
+  }
+
+  waitForLibs(() => {
+    loadData(show).then(show).catch(err => {
+      console.error('Failed to load questions:', err);
+      main.innerHTML = '<div class="empty-state">Could not load questions right now. Check back shortly.</div>';
+    });
   });
 }
 
