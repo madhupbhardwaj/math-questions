@@ -2030,7 +2030,7 @@ function initSpotlightSearch() {
   const logo = document.querySelector('.logo');
   const base = logo ? logo.getAttribute('href') : '/';  // "./" on the home page, "../" elsewhere
 
-  let overlay, panel, input, list, hl, countEl, index = null, results = [], active = 0, lastFocus = null;
+  let overlay, panel, input, list, hl, countEl, index = null, tagIndex = [], results = [], active = 0, lastFocus = null;
 
   function build() {
     overlay = document.createElement('div');
@@ -2081,6 +2081,7 @@ function initSpotlightSearch() {
 
   function buildIndex(data) {
     const items = [];
+    tagIndex = SHOW_TAGS ? collectTags(data).map(([slug, t]) => ({ type: 'g', slug, name: t.name, count: t.items.length })) : [];
     Object.values(TOPICS).forEach(t => {
       const section = data[t.key];
       (section ? section.questions : []).forEach(q => {
@@ -2099,10 +2100,16 @@ function initSpotlightSearch() {
       .map(t => ({ type: 't', topic: t }));
   }
 
+  // "#tele" and "tele" both find the tag.
+  function tagResults(tokens) {
+    const words = tokens.map(t => t.replace(/^#/, '')).filter(Boolean);
+    return tagIndex.filter(t => words.every(w => t.name.toLowerCase().includes(w)));
+  }
+
   function search(q) {
-    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!tokens.length) return topicResults([]);
-    const topics = topicResults(tokens);
+    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean).map(t => t.replace(/^#/, '')).filter(Boolean);
+    if (!tokens.length) return topicResults([]).concat(tagIndex);
+    const topics = topicResults(tokens).concat(tagResults(tokens));
     const qs = (index || [])
       .map(it => {
         let score = 0;
@@ -2135,16 +2142,20 @@ function initSpotlightSearch() {
 
   function render() {
     const q = input.value.trim();
-    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean).map(t => t.replace(/^#/, '')).filter(Boolean);
     results = search(q);
     let html = '', lastType = null;
     results.forEach((r, i) => {
       if (r.type !== lastType) {
-        html += `<li class="spot-group" role="presentation">${r.type === 't' ? (q ? 'Topics' : 'Jump to a topic') : 'Questions'}</li>`;
+        html += `<li class="spot-group" role="presentation">${r.type === 't' ? (q ? 'Topics' : 'Jump to a topic') : r.type === 'g' ? 'Tags' : 'Questions'}</li>`;
         lastType = r.type;
       }
       const t = r.topic;
-      if (r.type === 't') {
+      if (r.type === 'g') {
+        html += `<li class="spot-item spot-topic" role="option" id="spot-${i}" data-i="${i}" style="--item-accent:var(--accent-nt)">
+          <span class="spot-ic">${GOO_TAG_ICON}</span><span class="spot-main"><span class="spot-title">${_escHtml(r.name)}</span><span class="spot-sub">${r.count} question${r.count === 1 ? '' : 's'}</span></span>
+          <span class="spot-go" aria-hidden="true">↵</span></li>`;
+      } else if (r.type === 't') {
         html += `<li class="spot-item spot-topic" role="option" id="spot-${i}" data-i="${i}" style="--item-accent:${t.accent}">
           <span class="spot-ic">${t.icon}</span><span class="spot-main"><span class="spot-title">${t.label}</span><span class="spot-sub">${t.tagline}</span></span>
           <span class="spot-go" aria-hidden="true">↵</span></li>`;
@@ -2190,7 +2201,7 @@ function initSpotlightSearch() {
 
   function go(r) {
     if (!r) return;
-    const url = r.type === 't' ? `${base}${r.topic.key}/` : `${base}${r.topic.key}/?q=${r.id}`;
+    const url = r.type === 'g' ? `${base}tags/?tag=${encodeURIComponent(r.slug)}` : r.type === 't' ? `${base}${r.topic.key}/` : `${base}${r.topic.key}/?q=${r.id}`;
     close();
     window.location.href = url;
   }
