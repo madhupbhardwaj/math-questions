@@ -1741,9 +1741,18 @@ function initTopicMenu() {
   document.documentElement.classList.add('has-goo');
   initTagMenu();
 
+  wireGoo(wrap);
+  // Grey out links to topics with no questions yet (after the menu is built from the plain links).
+  initTopicAvailability();
+}
+
+// Open/close, sizing and keyboard handling shared by the Topics and Tags menus.
+// Returns a function to call again after the menu's contents change.
+function wireGoo(wrap) {
+  const anchorLeft = wrap.classList.contains('goo--left');
   const trigger = wrap.querySelector('.goo-trigger');
   const list = wrap.querySelector('.goo-list');
-  const menuItems = Array.from(wrap.querySelectorAll('.goo-item'));
+  const items = () => Array.from(wrap.querySelectorAll('.goo-item'));
 
   // The two blobs must match the real sizes of the button and the list.
   function layout() {
@@ -1758,6 +1767,8 @@ function initTopicMenu() {
     if (pw && ph) {
       wrap.style.setProperty('--sx', Math.min(1, (tw * 0.6) / pw).toFixed(4));
       wrap.style.setProperty('--sy', Math.min(1, (th * 0.6) / ph).toFixed(4));
+      // Open rightwards unless that would run off the screen.
+      wrap.classList.toggle('goo--left', anchorLeft && wrap.getBoundingClientRect().left + pw <= document.documentElement.clientWidth - 8);
       wrap.style.setProperty('--ox', (wrap.classList.contains('goo--left') ? tw / 2 : pw - tw / 2) + 'px');
     }
   }
@@ -1770,6 +1781,7 @@ function initTopicMenu() {
     if (next === open) return;
     open = next;
     if (open) layout();
+    const menuItems = items();
     wrap.dataset.open = String(open);
     trigger.setAttribute('aria-expanded', String(open));
     menuItems.forEach(a => a.tabIndex = open ? 0 : -1);
@@ -1779,11 +1791,12 @@ function initTopicMenu() {
     }
   }
 
-  trigger.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!open, e.detail === 0); });
+  trigger.addEventListener('click', (e) => { setOpen(!open, e.detail === 0); });
   trigger.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true, true); }
   });
   list.addEventListener('keydown', (e) => {
+    const menuItems = items();
     const i = menuItems.indexOf(document.activeElement);
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -1795,11 +1808,10 @@ function initTopicMenu() {
     else if (e.key === 'Tab') { setOpen(false); }
   });
   document.addEventListener('click', (e) => { if (open && !wrap.contains(e.target)) setOpen(false); });
-  // Grey out links to topics with no questions yet (after the menu is built from the plain links).
-  initTopicAvailability();
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && open) { setOpen(false); trigger.focus(); }
   });
+  return layout;
 }
 
 // ============================================================
@@ -1816,29 +1828,39 @@ function collectTags(data) {
   return Array.from(tags).sort((a, b) => a[1].name.localeCompare(b[1].name));
 }
 
+const GOO_TAG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9.5 4 7.5 20M16.5 4l-2 16M4.5 9h15.5M4 15h15.5"/></svg>';
+
 function initTagMenu() {
   const mount = document.getElementById('topicMenuMount');
   if (!SHOW_TAGS || !mount) return;
+  const onTagPage = !!document.getElementById('tagTitle');
+  const current = tagSlug(new URLSearchParams(location.search).get('tag') || '');
   const wrap = document.createElement('div');
-  wrap.className = 'tag-menu';
+  wrap.className = 'goo goo--left goo--tags';
+  wrap.dataset.open = 'false';
   wrap.hidden = true; // until we know there is at least one tag
   wrap.innerHTML = `
-    <button class="tag-menu-btn" type="button" aria-expanded="false" aria-controls="tagMenuList" aria-label="Browse by tag">
-      <span class="tag-menu-hash" aria-hidden="true">#</span><span class="tag-menu-label">Tags</span>
+    <div class="goo-blobs" aria-hidden="true"><div class="goo-pill"></div><div class="goo-panel"></div></div>
+    <button class="goo-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="gooTags" aria-label="Browse by tag">
+      <span class="goo-ic">${GOO_TAG_ICON}</span>
+      <span class="goo-label">Tags</span>
+      <svg class="goo-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </button>
-    <ul class="tag-menu-list" id="tagMenuList" hidden></ul>`;
+    <ul class="goo-list" id="gooTags" role="menu" aria-label="Tags"></ul>`;
   mount.after(wrap);
-  const btn = wrap.querySelector('button');
-  const list = wrap.querySelector('ul');
-  const setOpen = open => { list.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
-  btn.addEventListener('click', () => setOpen(list.hidden));
-  document.addEventListener('click', e => { if (!wrap.contains(e.target)) setOpen(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { setOpen(false); btn.focus(); } });
+  const layout = wireGoo(wrap);
 
   function fill(data) {
     const tags = collectTags(data);
     wrap.hidden = !tags.length;
-    list.innerHTML = tags.map(([slug, t]) => `<li><a href="/tags/?tag=${encodeURIComponent(slug)}">${_escHtml(t.name)}<span>${t.items.length}</span></a></li>`).join('');
+    const open = wrap.dataset.open === 'true';
+    wrap.querySelector('.goo-list').innerHTML = tags.map(([slug, t], i) => {
+      const active = onTagPage && (current ? slug === current : i === 0);
+      return `<li role="none" style="--i:${i}"><a role="menuitem" tabindex="${open ? 0 : -1}" href="/tags/?tag=${encodeURIComponent(slug)}" class="goo-item${active ? ' active' : ''}"${active ? ' aria-current="page"' : ''}><span class="goo-ic">${GOO_TAG_ICON}</span><span class="goo-text">${_escHtml(t.name)}</span><span class="goo-count">${t.items.length}</span></a></li>`;
+    }).join('');
+    const activeName = wrap.querySelector('.goo-item.active .goo-text');
+    wrap.querySelector('.goo-label').textContent = activeName ? activeName.textContent : 'Tags';
+    layout();
   }
   loadData(fill).then(fill).catch(() => {});
 }

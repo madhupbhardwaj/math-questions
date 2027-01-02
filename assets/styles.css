@@ -1332,31 +1332,14 @@ html.theme-vt *:not(.liquid-toggle):not(.liquid-toggle *)::after { transition: n
 .q-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
 .q-tag { padding: 2px 10px; }
 
-/* Tags menu in the header */
-.tag-menu { position: relative; }
-.tag-menu[hidden], .tag-menu-list[hidden] { display: none; }
-.tag-menu-btn {
-  display: inline-flex; align-items: center; gap: 6px; height: var(--control-h); padding: 0 12px;
-  border: 1px solid var(--border); border-radius: 999px; background: none;
-  font: 600 13.5px var(--sans); color: var(--text); cursor: pointer;
-}
-.tag-menu-btn:hover, .tag-menu-btn[aria-expanded="true"] { border-color: var(--border-hover); }
-.tag-menu-hash { color: var(--text-dim); }
-.tag-menu-list {
-  position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 60;
-  min-width: 220px; max-height: 60vh; overflow-y: auto; margin: 0; padding: 8px; list-style: none;
-  background: var(--bg); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.3);
-}
-.tag-menu-list a {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 10px;
-  border-radius: 9px; white-space: nowrap; text-decoration: none; font-size: 14px; color: var(--text);
-}
-.tag-menu-list a:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
-.tag-menu-list span { color: var(--text-dim); font-size: 12.5px; }
+/* Tags menu in the header: uses the .goo styles of the Topics menu */
+.goo[hidden] { display: none; }
+.goo-count { font-size: 12.5px; opacity: 0.65; }
 .tag-chip[aria-current="page"] { background: var(--text); border-color: var(--text); color: var(--bg); }
 .tag-count { color: var(--text-dim); margin: 18px 0 12px; }
 #tagBar { margin-top: 18px; }
 @media (max-width: 640px) {
-  .tag-menu-btn { width: var(--control-h); justify-content: center; padding: 0; }
-  .tag-menu-label { display: none; }
+  .goo--tags .goo-trigger { width: var(--control-h); justify-content: center; padding: 0; }
+  .goo--tags .goo-chev { display: none; }
+  .goo--tags .goo-list { width: 212px; }
 }
